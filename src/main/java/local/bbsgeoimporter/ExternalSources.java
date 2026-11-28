@@ -81,7 +81,7 @@ final class ExternalSources {
         Files.createDirectories(directory);Session session=new Session(cache,log);
         try(var items=Files.list(directory)){
             for(Path p:items.sorted().toList())if(Files.isDirectory(p)||isArchive(p.getFileName().toString())){
-                String origin=p.toAbsolutePath().normalize().toUri().toString();String domain="external:"+GeoImporter.hash(origin.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                String origin=PathIdentity.key(p.toAbsolutePath().normalize());String domain="external:"+GeoImporter.hash(origin.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 try{session.add(p,origin,domain,0,new Session.NestedBudget());}catch(IOException|RuntimeException ex){session.failure(origin,domain,ex.toString());}
             }
         }catch(IOException|RuntimeException ex){session.close();throw ex;}
@@ -97,7 +97,7 @@ final class ExternalSources {
                 if(!Files.isDirectory(p,LinkOption.NOFOLLOW_LINKS)||name.startsWith(".")||name.endsWith("~")||
                    name.matches(".*(?:^|[\\s._()\\[\\]-])(?:disabled|backup|backups|bak)(?:$|[\\s._()\\[\\]-]).*")||
                    name.contains("备份")||name.contains("已禁用"))continue;
-                String origin=p.toAbsolutePath().normalize().toUri().toString(),domain="external:"+GeoImporter.hash(origin.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                String origin=PathIdentity.key(p.toAbsolutePath().normalize()),domain="external:"+GeoImporter.hash(origin.getBytes(java.nio.charset.StandardCharsets.UTF_8));
                 try{
                     if(Files.isHidden(p)||!Files.isDirectory(p.resolve("assets"),LinkOption.NOFOLLOW_LINKS))continue;
                     Path actual=physical(p);if(owned.stream().anyMatch(root->root.equals(actual)||root.startsWith(actual)))continue;

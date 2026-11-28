@@ -28,15 +28,15 @@ public final class LoaderSources {
     }
     static List<GeoImporter.ModSource> physicalViews(List<GeoImporter.ModSource> input){
         Map<String,List<GeoImporter.ModSource>> groups=new TreeMap<>();
-        for(var source:merge(input)){String signature=source.resourceDomain()+"|"+source.roots().stream().map(p->p.toUri().toString()).sorted().collect(java.util.stream.Collectors.joining("|"));groups.computeIfAbsent(signature,k->new ArrayList<>()).add(source);}
+        for(var source:merge(input)){String signature=source.resourceDomain()+"|"+source.roots().stream().map(PathIdentity::key).sorted().collect(java.util.stream.Collectors.joining("|"));groups.computeIfAbsent(signature,k->new ArrayList<>()).add(source);}
         List<GeoImporter.ModSource> result=new ArrayList<>();for(var values:groups.values()){if(values.size()==1){result.add(values.get(0));continue;}var ids=values.stream().map(GeoImporter.ModSource::id).sorted().toList();String id="container_"+GeoImporter.hash(String.join("|",ids).getBytes(java.nio.charset.StandardCharsets.UTF_8)).substring(0,16);result.add(new GeoImporter.ModSource(id,"Container - "+String.join(" + ",ids),values.stream().map(GeoImporter.ModSource::version).collect(java.util.stream.Collectors.joining("|")),values.get(0).roots(),values.get(0).kind(),String.join("+",ids),values.get(0).containerPath(),values.get(0).resourceDomain()));}return result;
     }
     static List<GeoImporter.ModSource> merge(List<GeoImporter.ModSource> all) {
         Map<String,GeoImporter.ModSource> merged=new TreeMap<>();
         for(var s:all) {
             var old=merged.get(s.id()); LinkedHashMap<String,Path> roots=new LinkedHashMap<>();
-            if(old!=null) for(Path p:old.roots()) roots.put(p.toUri().toString(),p);
-            for(Path p:s.roots()) roots.put(p.toUri().toString(),p);
+            if(old!=null) for(Path p:old.roots()) roots.put(PathIdentity.key(p),p);
+            for(Path p:s.roots()) roots.put(PathIdentity.key(p),p);
             if(old!=null && (!Objects.equals(old.name(),s.name()) || !Objects.equals(old.version(),s.version())))
                 System.getLogger("bbs_geo_importer").log(System.Logger.Level.WARNING,"Container metadata differs for "+s.id()+"; retaining primary metadata and merging roots");
             merged.put(s.id(),new GeoImporter.ModSource(s.id(),old==null?s.name():old.name(),old==null?s.version():old.version(),List.copyOf(roots.values()),s.kind(),s.displayModId(),s.containerPath(),s.resourceDomain()));

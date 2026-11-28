@@ -1,5 +1,5 @@
 plugins { id 'java' }
-version = '1.5.22'
+version = '1.5.23'
 group = 'local.bbsgeoimporter'
 base { archivesName = 'bbs-geo-importer-1.20.1-fabric' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
@@ -30,6 +30,11 @@ tasks.register('acceptance', JavaExec) {
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'local.bbsgeoimporter.ImporterAcceptance'
     args layout.buildDirectory.dir('acceptance').get().asFile.absolutePath
+}
+tasks.register('pathIdentityAcceptance', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'local.bbsgeoimporter.PathIdentityAcceptance'
 }
 sourceSets {
     forge {
@@ -101,7 +106,7 @@ tasks.register('gsonCompatibility', JavaExec) {
     mainClass = 'local.bbsgeoimporter.GsonCompatibility'
     args tasks.jar.archiveFile.get().asFile.absolutePath
 }
-tasks.named('check') { dependsOn 'acceptance', 'hookAcceptance', 'gsonCompatibility', 'cataclysmCompatAcceptance' }
+tasks.named('check') { dependsOn 'acceptance', 'hookAcceptance', 'gsonCompatibility', 'cataclysmCompatAcceptance', 'pathIdentityAcceptance' }
 tasks.register('cataclysmCompatAcceptance', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'local.bbsgeoimporter.CataclysmCompatAcceptance' }
 
 tasks.register('apiLinkAudit', JavaExec) { dependsOn testClasses; classpath = sourceSets.test.runtimeClasspath; mainClass = 'local.bbsgeoimporter.ApiLinkAudit'; args file(findProperty('auditManifest') ?: 'build/installed-manifest.json').absolutePath, file(findProperty('auditOutput') ?: 'build/159-api-links.json').absolutePath }
